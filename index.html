@@ -1,0 +1,1055 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#070d18">
+  <title>HB Y CIA S.A.S | Control y Monitoreo de Rutas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #070d18;
+      --panel: rgba(15, 26, 45, 0.88);
+      --panel-solid: #0f1a2d;
+      --border: rgba(148, 163, 184, 0.14);
+      --border-strong: rgba(148, 163, 184, 0.24);
+      --text: #f1f5f9;
+      --text-soft: #dbe6f5;
+      --muted: #8fa3bf;
+      --primary: #0052cc;
+      --primary-2: #2f7bff;
+      --primary-soft: rgba(47, 123, 255, 0.14);
+      --green: #22c55e;
+      --green-soft: rgba(34, 197, 94, 0.12);
+      --red: #ef4444;
+      --radius: 12px;
+      --shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+      --pad-x: clamp(14px, 1.3vw, 28px);
+      --pad-y: clamp(10px, 1vw, 22px);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      height: 100%;
+      overflow: hidden;
+      overscroll-behavior: none;
+    }
+
+    body {
+      font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(1200px 620px at 12% -12%, rgba(0, 82, 204, 0.28), transparent 62%),
+        radial-gradient(900px 520px at 102% -4%, rgba(34, 197, 94, 0.09), transparent 58%),
+        linear-gradient(180deg, #070d18 0%, #0a1322 58%, #070d18 100%);
+      background-attachment: fixed;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    .app {
+      display: flex;
+      flex-direction: column;
+      gap: clamp(12px, 1.1vw, 24px);
+      height: 100vh;
+      height: 100dvh;
+      padding: clamp(14px, 1.5vw, 40px);
+      overflow: hidden;
+    }
+
+    .header {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: clamp(14px, 1.4vw, 32px);
+      flex: none;
+      padding: clamp(14px, 1.3vw, 30px) clamp(16px, 1.6vw, 36px);
+      background: linear-gradient(135deg, rgba(16, 30, 54, 0.96), rgba(10, 20, 37, 0.92));
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .header::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--primary-2), rgba(47, 123, 255, 0.15) 55%, transparent);
+    }
+
+    .header::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      width: 4px;
+      background: linear-gradient(180deg, var(--primary-2), var(--green));
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: clamp(12px, 1.2vw, 26px);
+      min-width: 0;
+    }
+
+    .logo-wrap {
+      position: relative;
+      flex: none;
+      width: clamp(120px, 10.5vw, 230px);
+      height: clamp(52px, 4.6vw, 96px);
+      padding: clamp(4px, 0.4vw, 9px) clamp(8px, 0.8vw, 18px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #ffffff;
+      border-radius: 12px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.38);
+      overflow: hidden;
+    }
+
+    .logo-fallback {
+      position: absolute;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #0052cc, #0a2a63);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: clamp(1.15rem, 1.7vw, 2.2rem);
+      letter-spacing: 1px;
+    }
+
+    .logo-img {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .brand-text {
+      min-width: 0;
+    }
+
+    .brand-text h1 {
+      font-size: clamp(1.35rem, 1.85vw, 2.55rem);
+      font-weight: 800;
+      line-height: 1.06;
+      letter-spacing: 0.3px;
+      color: #ffffff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-text h1 .brand-tag {
+      font-size: 0.62em;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: #7fb0ff;
+      margin-left: 0.55em;
+      vertical-align: 0.18em;
+    }
+
+    .brand-text p {
+      margin-top: clamp(4px, 0.4vw, 8px);
+      font-size: clamp(0.72rem, 0.82vw, 1.08rem);
+      font-weight: 500;
+      letter-spacing: 0.3px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-meta {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: clamp(9px, 0.9vw, 18px);
+      flex-wrap: wrap;
+      flex: none;
+    }
+
+    .page-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: clamp(7px, 0.6vw, 12px) clamp(12px, 1vw, 20px);
+      font-size: clamp(0.74rem, 0.78vw, 1rem);
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      white-space: nowrap;
+      color: #bcd4ff;
+      background: var(--primary-soft);
+      border: 1px solid rgba(47, 123, 255, 0.34);
+      border-radius: 999px;
+    }
+
+    .page-chip::before {
+      content: '';
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--primary-2);
+      box-shadow: 0 0 8px rgba(47, 123, 255, 0.9);
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: clamp(7px, 0.6vw, 12px) clamp(12px, 1vw, 20px);
+      font-size: clamp(0.74rem, 0.78vw, 1rem);
+      font-weight: 600;
+      letter-spacing: 0.3px;
+      white-space: nowrap;
+      color: #b6f7cf;
+      background: var(--green-soft);
+      border: 1px solid rgba(34, 197, 94, 0.3);
+      border-radius: 999px;
+      transition: color 0.25s ease, background 0.25s ease, border-color 0.25s ease;
+    }
+
+    .status-badge.is-error {
+      color: #fecaca;
+      background: rgba(239, 68, 68, 0.1);
+      border-color: rgba(239, 68, 68, 0.35);
+    }
+
+    .pulse-dot {
+      flex: none;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--green);
+      animation: pulse 2s infinite;
+    }
+
+    .status-badge.is-error .pulse-dot {
+      background: var(--red);
+      animation: pulse-error 1.2s infinite;
+    }
+
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.55); }
+      70% { box-shadow: 0 0 0 9px rgba(34, 197, 94, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
+    }
+
+    @keyframes pulse-error {
+      0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.55); }
+      70% { box-shadow: 0 0 0 9px rgba(239, 68, 68, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+    }
+
+    .table-card {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .table-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex: none;
+      padding: clamp(9px, 0.85vw, 18px) var(--pad-x);
+      background: rgba(9, 18, 33, 0.55);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .toolbar-title {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: clamp(0.66rem, 0.74vw, 0.95rem);
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #c3d3e8;
+      white-space: nowrap;
+    }
+
+    .toolbar-title .toolbar-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--primary-2);
+      box-shadow: 0 0 10px rgba(47, 123, 255, 0.85);
+      flex: none;
+    }
+
+    .count-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 2em;
+      padding: 2px 9px;
+      font-size: 0.92em;
+      font-weight: 800;
+      color: #bcd4ff;
+      background: var(--primary-soft);
+      border: 1px solid rgba(47, 123, 255, 0.3);
+      border-radius: 999px;
+    }
+
+    .legend {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: clamp(0.62rem, 0.7vw, 0.9rem);
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .legend-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 10px rgba(34, 197, 94, 0.9);
+      animation: blink 1.8s ease-in-out infinite;
+      flex: none;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+
+    .table-scroll {
+      flex: 1;
+      min-height: 0;
+      overflow: hidden;
+      scrollbar-color: rgba(148, 163, 184, 0.35) transparent;
+      scrollbar-width: thin;
+    }
+
+    table {
+      width: 100%;
+      height: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+
+    thead th {
+      position: sticky;
+      top: 0;
+      z-index: 3;
+      padding: clamp(8px, 1vh, 20px) clamp(12px, 1.1vw, 26px);
+      font-size: clamp(0.6rem, 0.7vw, 0.9rem);
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      text-align: left;
+      white-space: nowrap;
+      color: #9fb6d6;
+      background: linear-gradient(180deg, #0c1729, #0a1424);
+      border-bottom: 1px solid var(--border-strong);
+    }
+
+    tbody td {
+      padding: clamp(6px, 1.05vh, 22px) clamp(12px, 1.1vw, 26px);
+      font-size: clamp(0.78rem, 1.35vh, 1.32rem);
+      color: var(--text-soft);
+      vertical-align: middle;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.08);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    tbody tr {
+      height: var(--row-h, auto);
+      transition: background 0.25s ease;
+    }
+
+    tbody tr:hover {
+      background: rgba(47, 123, 255, 0.06);
+    }
+
+    tbody tr.row-active {
+      background: linear-gradient(90deg, rgba(34, 197, 94, 0.13), rgba(34, 197, 94, 0.025) 48%, transparent 82%);
+    }
+
+    tbody tr.row-active:hover {
+      background: linear-gradient(90deg, rgba(34, 197, 94, 0.18), rgba(47, 123, 255, 0.05) 60%, transparent 88%);
+    }
+
+    tbody tr.row-active td:first-child {
+      box-shadow: inset 4px 0 0 var(--green);
+    }
+
+    .row-anim {
+      animation: row-in 0.45s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+    }
+
+    @keyframes row-in {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    #routesBody {
+      transition: opacity 0.18s ease;
+    }
+
+    #routesBody.fade-out {
+      opacity: 0;
+    }
+
+    .tag-type {
+      display: inline-flex;
+      align-items: center;
+      padding: clamp(3px, 0.28vw, 6px) clamp(8px, 0.7vw, 15px);
+      font-size: 0.86em;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: #9dc2ff;
+      background: var(--primary-soft);
+      border: 1px solid rgba(47, 123, 255, 0.3);
+      border-radius: 8px;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    td.route {
+      font-weight: 700;
+      font-size: 1.02em;
+      color: #ffffff;
+    }
+
+    td.driver {
+      color: #cfdcee;
+      font-weight: 500;
+    }
+
+    .tag-placa {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: clamp(74px, 5.8vw, 128px);
+      padding: clamp(4px, 0.36vw, 8px) clamp(8px, 0.75vw, 16px);
+      font-family: ui-monospace, 'SFMono-Regular', 'Cascadia Code', Menlo, Consolas, monospace;
+      font-size: 0.94em;
+      font-weight: 800;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: #0a1526;
+      background: linear-gradient(180deg, #ffffff, #dce5f1);
+      border: 1px solid #c3d0e2;
+      border-radius: 7px;
+      box-shadow: 0 2px 7px rgba(0, 0, 0, 0.35), inset 0 -2px 0 rgba(15, 23, 42, 0.08);
+    }
+
+    .time-cell {
+      font-family: ui-monospace, 'SFMono-Regular', 'Cascadia Code', Menlo, Consolas, monospace;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: #b9c8dc;
+    }
+
+    .loc-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      max-width: 100%;
+      padding: clamp(4px, 0.34vw, 7px) clamp(9px, 0.75vw, 16px);
+      font-size: 0.9em;
+      font-weight: 600;
+      color: #a7f3c4;
+      background: var(--green-soft);
+      border: 1px solid rgba(34, 197, 94, 0.3);
+      border-radius: 999px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .loc-text {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .loc-dot {
+      flex: none;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 8px rgba(34, 197, 94, 0.9);
+      animation: blink 1.8s ease-in-out infinite;
+    }
+
+    .loc-empty {
+      font-weight: 600;
+      color: #5f7391;
+    }
+
+    .empty-row td {
+      text-align: center;
+      padding: clamp(40px, 9vh, 120px) 20px;
+      font-size: clamp(0.9rem, 1vw, 1.3rem);
+      font-weight: 500;
+      color: var(--muted);
+      letter-spacing: 0.02em;
+    }
+
+    .filler td {
+      color: transparent;
+      opacity: 0.35;
+    }
+
+    @media (max-width: 980px) {
+      .app {
+        gap: 8px;
+        padding: 10px;
+      }
+
+      .header {
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 12px;
+      }
+
+      .brand {
+        gap: 8px;
+      }
+
+      .logo-wrap {
+        width: clamp(84px, 18vw, 140px);
+        height: clamp(36px, 7vw, 56px);
+        padding: 4px 8px;
+      }
+
+      .brand-text h1 {
+        font-size: clamp(0.95rem, 2.4vw, 1.5rem);
+      }
+
+      .brand-text h1 .brand-tag {
+        display: none;
+      }
+
+      .brand-text p {
+        font-size: clamp(0.6rem, 1.5vw, 0.85rem);
+        white-space: normal;
+      }
+
+      .header-meta {
+        width: 100%;
+        justify-content: flex-start;
+        gap: 6px;
+      }
+
+      .page-chip,
+      .status-badge {
+        padding: 5px 9px;
+        font-size: clamp(0.6rem, 1.5vw, 0.82rem);
+      }
+
+      .table-toolbar {
+        padding: 7px 10px;
+      }
+
+      .toolbar-title,
+      .legend {
+        font-size: clamp(0.55rem, 1.4vw, 0.78rem);
+        letter-spacing: 0.06em;
+      }
+
+      thead th {
+        padding: 6px 7px;
+        font-size: clamp(0.5rem, 1.2vw, 0.72rem);
+        letter-spacing: 0.08em;
+      }
+
+      tbody td {
+        padding: 4px 7px;
+        font-size: clamp(0.6rem, 1.5vw, 0.9rem);
+      }
+
+      .tag-type {
+        padding: 2px 6px;
+        font-size: 0.82em;
+      }
+
+      .tag-placa {
+        min-width: 0;
+        padding: 3px 6px;
+        font-size: 0.82em;
+        letter-spacing: 0.08em;
+      }
+
+      .loc-pill {
+        gap: 5px;
+        padding: 3px 7px;
+        font-size: 0.82em;
+      }
+
+      .loc-dot {
+        width: 6px;
+        height: 6px;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .brand-text p {
+        display: none;
+      }
+
+      .brand-text h1 {
+        white-space: normal;
+      }
+
+      .legend {
+        display: none;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.001ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.001ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="brand">
+        <div class="logo-wrap">
+          <div class="logo-fallback" id="logoFallback">HB</div>
+          <img
+            class="logo-img"
+            id="companyLogo"
+            src="logo.png"
+            alt="Logo HB Y CIA S.A.S"
+            onerror="this.style.display='none'; document.getElementById('logoFallback').style.display='flex';"
+          >
+        </div>
+        <div class="brand-text">
+          <h1>HB Y CIA S.A.S <span class="brand-tag">Operaciones</span></h1>
+          <p>Sistema de Control y Monitoreo de Rutas de Transporte</p>
+        </div>
+      </div>
+
+      <div class="header-meta">
+        <div class="page-chip" id="pageIndicator">Página 0 de 0</div>
+        <div class="status-badge" id="statusBadge">
+          <span class="pulse-dot" aria-hidden="true"></span>
+          <span id="liveClock">Sincronizando - --:--:--</span>
+        </div>
+      </div>
+    </header>
+
+    <section class="table-card" aria-label="Tabla de rutas en operación">
+      <div class="table-toolbar">
+        <div class="toolbar-title">
+          <span class="toolbar-dot" aria-hidden="true"></span>
+          Rutas en operación
+          <span class="count-badge" id="routeCount">0</span>
+        </div>
+        <div class="legend">
+          <span class="legend-dot" aria-hidden="true"></span>
+          Ubicación activa
+          <span class="count-badge" id="activeCount">0</span>
+        </div>
+      </div>
+
+      <div class="table-scroll">
+        <table>
+          <colgroup>
+            <col style="width: 10%;">
+            <col style="width: 13%;">
+            <col style="width: 29%;">
+            <col style="width: 11%;">
+            <col style="width: 11%;">
+            <col style="width: 26%;">
+          </colgroup>
+          <thead>
+            <tr>
+              <th scope="col">Tipo</th>
+              <th scope="col">Ruta</th>
+              <th scope="col">Conductor</th>
+              <th scope="col">Placa</th>
+              <th scope="col">Hora inicio</th>
+              <th scope="col">Ubicación</th>
+            </tr>
+          </thead>
+          <tbody id="routesBody">
+            <tr class="empty-row">
+              <td colspan="6">Cargando información de rutas...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const SHEET_ID = '1ZZkbhU97lRCA7Qf-xZ1U621orF4bKDH-';
+    const GVIZ_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json`;
+
+    const PAGE_SIZE = 5;
+    const ROTATION_INTERVAL = 15000;
+    const FETCH_INTERVAL = 15000;
+
+    const els = {
+      tbody: document.getElementById('routesBody'),
+      pageIndicator: document.getElementById('pageIndicator'),
+      liveClock: document.getElementById('liveClock'),
+      statusBadge: document.getElementById('statusBadge'),
+      routeCount: document.getElementById('routeCount'),
+      activeCount: document.getElementById('activeCount')
+    };
+
+    const state = {
+      routes: [],
+      page: 0,
+      totalPages: 0,
+      online: false,
+      hasSynced: false,
+      emptyMessage: 'Cargando información de rutas...',
+      renderToken: 0,
+      fadeTimer: null
+    };
+
+    function cellToText(cell) {
+      if (!cell) return '';
+      const raw = (cell.f !== undefined && cell.f !== null && cell.f !== '')
+        ? cell.f
+        : ((cell.v !== undefined && cell.v !== null) ? cell.v : '');
+      return String(raw).replace(/\s+/g, ' ').trim();
+    }
+
+    function normalize(value) {
+      return String(value || '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toUpperCase()
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function parseGvizResponse(text) {
+      const start = text.indexOf('(');
+      const end = text.lastIndexOf(')');
+      if (start === -1 || end === -1 || end <= start) {
+        throw new Error('Respuesta de Google Sheets inválida');
+      }
+      const payload = JSON.parse(text.slice(start + 1, end).trim());
+      if (!payload || !payload.table) {
+        throw new Error('La respuesta no contiene una tabla de datos');
+      }
+      return payload.table;
+    }
+
+    function buildHeaderMap(normalizedCells) {
+      const map = { tipo: -1, ruta: -1, conductor: -1, placa: -1, inicio: -1, ubicacion: -1 };
+      normalizedCells.forEach((value, index) => {
+        if (map.tipo < 0 && /(^|\s)TIPO(\s|$)/.test(value)) {
+          map.tipo = index;
+        } else if (map.ruta < 0 && /\bRUTA\b/.test(value)) {
+          map.ruta = index;
+        } else if (map.conductor < 0 && (value.includes('CONDUCTOR') || value.includes('NOMBRE'))) {
+          map.conductor = index;
+        } else if (map.placa < 0 && (value.includes('PLACA') || value.includes('MATRICULA'))) {
+          map.placa = index;
+        } else if (map.inicio < 0 && (value.includes('HORA') || value.includes('INICIO') || value.includes('SALIDA'))) {
+          map.inicio = index;
+        } else if (map.ubicacion < 0 && value.includes('UBICACION')) {
+          map.ubicacion = index;
+        }
+      });
+      return map;
+    }
+
+    function extractRoutes(table) {
+      const rows = table.rows || [];
+      if (!rows.length) return [];
+
+      let headerMap = null;
+      let headerRowIndex = -1;
+
+      for (let i = 0; i < Math.min(rows.length, 6); i += 1) {
+        const row = rows[i];
+        if (!row || !row.c) continue;
+        const normalized = row.c.map(cellToText).map(normalize);
+        const hasConductor = normalized.some((value) => value.includes('CONDUCTOR'));
+        const hasPlaca = normalized.some((value) => value.includes('PLACA') || value.includes('MATRICULA'));
+        if (hasConductor && hasPlaca) {
+          headerMap = buildHeaderMap(normalized);
+          headerRowIndex = i;
+          break;
+        }
+      }
+
+      const dataStart = headerRowIndex >= 0 ? headerRowIndex + 1 : 0;
+      const routes = [];
+
+      for (let i = dataStart; i < rows.length; i += 1) {
+        const row = rows[i];
+        if (!row || !row.c) continue;
+
+        const cells = row.c.map(cellToText);
+        const normalized = cells.map(normalize);
+
+        if (normalized.some((value) => value === 'CONDUCTOR' || value === 'PLACA')) {
+          continue;
+        }
+
+        let offset = 0;
+        while (offset < cells.length && !cells[offset]) offset += 1;
+
+        const pick = (key, relativeIndex) => {
+          const mappedIndex = headerMap ? headerMap[key] : -1;
+          if (mappedIndex >= 0) return cells[mappedIndex] || '';
+          return cells[offset + relativeIndex] || '';
+        };
+
+        const tipo = pick('tipo', 0);
+        const ruta = pick('ruta', 1);
+        const conductor = pick('conductor', 2);
+        const placa = pick('placa', 3);
+        const inicio = pick('inicio', 4);
+        const ubicacion = pick('ubicacion', 5);
+
+        if (!tipo && !ruta && !conductor && !placa && !ubicacion) continue;
+
+        routes.push({
+          tipo,
+          ruta,
+          conductor,
+          placa: placa.toUpperCase(),
+          inicio,
+          ubicacion
+        });
+      }
+
+      return routes;
+    }
+
+    function hasLocation(route) {
+      const value = normalize(route.ubicacion);
+      return Boolean(value) && value !== '-' && value !== 'N/A' && value !== 'SIN UBICACION';
+    }
+
+    function escapeHtml(value) {
+      return String(value).replace(/[&<>"']/g, (char) => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+      }[char]));
+    }
+
+    function rowTemplate(route, index) {
+      const active = hasLocation(route);
+      const tipo = escapeHtml(route.tipo || '—');
+      const ruta = escapeHtml(route.ruta || '—');
+      const conductor = escapeHtml(route.conductor || '—');
+      const placa = escapeHtml(route.placa || '—');
+      const inicio = escapeHtml(route.inicio || '—');
+      const ubicacion = active
+        ? `<span class="loc-pill" title="${escapeHtml(route.ubicacion)}"><span class="loc-dot" aria-hidden="true"></span><span class="loc-text">${escapeHtml(route.ubicacion)}</span></span>`
+        : '<span class="loc-empty">Sin ubicación</span>';
+
+      return `
+        <tr class="row-anim${active ? ' row-active' : ''}" style="animation-delay: ${index * 55}ms">
+          <td><span class="tag-type">${tipo}</span></td>
+          <td class="route">${ruta}</td>
+          <td class="driver">${conductor}</td>
+          <td><span class="tag-placa">${placa}</span></td>
+          <td class="time-cell">${inicio}</td>
+          <td>${ubicacion}</td>
+        </tr>
+      `;
+    }
+
+    function updateTotals() {
+      const total = state.routes.length;
+      const active = state.routes.filter(hasLocation).length;
+      els.routeCount.textContent = String(total);
+      els.activeCount.textContent = String(active);
+    }
+
+    function clampPage() {
+      state.totalPages = Math.max(1, Math.ceil(state.routes.length / PAGE_SIZE));
+      if (state.page >= state.totalPages) state.page = 0;
+    }
+
+    function fitTableToScreen() {
+      const root = document.documentElement;
+      const scrollEl = document.querySelector('.table-scroll');
+      const theadEl = document.querySelector('thead');
+      if (!scrollEl || !theadEl) return;
+
+      const available = scrollEl.clientHeight - theadEl.getBoundingClientRect().height;
+      if (available <= 0) {
+        root.style.removeProperty('--row-h');
+        return;
+      }
+
+      const rowHeight = available / PAGE_SIZE;
+      root.style.setProperty('--row-h', `${rowHeight.toFixed(3)}px`);
+    }
+
+    function paintEmptyState() {
+      const message = state.emptyMessage || 'No hay rutas disponibles para mostrar.';
+      els.tbody.innerHTML = `<tr class="empty-row"><td colspan="6">${escapeHtml(message)}</td></tr>`;
+      els.pageIndicator.textContent = 'Página 0 de 0';
+      fitTableToScreen();
+    }
+
+    function renderPage(animate) {
+      const token = state.renderToken + 1;
+      state.renderToken = token;
+
+      const paint = () => {
+        if (token !== state.renderToken) return;
+
+        els.tbody.classList.remove('fade-out');
+
+        if (state.routes.length === 0) {
+          paintEmptyState();
+          return;
+        }
+
+        const start = state.page * PAGE_SIZE;
+        const visible = state.routes.slice(start, start + PAGE_SIZE);
+        let html = '';
+
+        visible.forEach((route, index) => {
+          html += rowTemplate(route, index);
+        });
+
+        for (let i = visible.length; i < PAGE_SIZE; i += 1) {
+          html += `<tr class="row-anim filler" style="animation-delay: ${i * 55}ms"><td colspan="6">&nbsp;</td></tr>`;
+        }
+
+        els.tbody.innerHTML = html;
+        els.pageIndicator.textContent = `Página ${state.page + 1} de ${state.totalPages}`;
+        fitTableToScreen();
+      };
+
+      if (animate) {
+        els.tbody.classList.add('fade-out');
+        clearTimeout(state.fadeTimer);
+        state.fadeTimer = setTimeout(paint, 180);
+      } else {
+        paint();
+      }
+    }
+
+    function tickClock() {
+      const now = new Date();
+      const time = [now.getHours(), now.getMinutes(), now.getSeconds()]
+        .map((part) => String(part).padStart(2, '0'))
+        .join(':');
+      let label = 'Sincronizando';
+      if (state.hasSynced) {
+        label = state.online ? 'En vivo' : 'Sin conexión';
+      }
+      els.liveClock.textContent = `${label} - ${time}`;
+      els.statusBadge.classList.toggle('is-error', state.hasSynced && !state.online);
+    }
+
+    async function fetchSheetData() {
+      try {
+        const response = await fetch(`${GVIZ_URL}&_=${Date.now()}`, { cache: 'no-store' });
+        if (!response.ok) {
+          throw new Error(`Error HTTP ${response.status}`);
+        }
+
+        const text = await response.text();
+        const table = parseGvizResponse(text);
+        const routes = extractRoutes(table);
+
+        state.routes = routes;
+        state.online = true;
+        state.hasSynced = true;
+        state.emptyMessage = 'No hay rutas disponibles para mostrar.';
+
+        updateTotals();
+        clampPage();
+        renderPage(true);
+        tickClock();
+      } catch (error) {
+        console.error('Error cargando las rutas:', error);
+        state.online = false;
+        state.hasSynced = true;
+        state.emptyMessage = 'No se pudo cargar la información. Reintentando...';
+
+        if (state.routes.length === 0) {
+          renderPage(false);
+        }
+        tickClock();
+      }
+    }
+
+    function rotatePage() {
+      if (state.routes.length === 0) return;
+
+      state.totalPages = Math.max(1, Math.ceil(state.routes.length / PAGE_SIZE));
+      if (state.totalPages <= 1) return;
+
+      state.page = (state.page + 1) % state.totalPages;
+      renderPage(true);
+    }
+
+    function init() {
+      tickClock();
+      renderPage(false);
+      fitTableToScreen();
+      fetchSheetData();
+
+      window.addEventListener('resize', fitTableToScreen);
+      setInterval(tickClock, 1000);
+      setInterval(rotatePage, ROTATION_INTERVAL);
+      setInterval(fetchSheetData, FETCH_INTERVAL);
+    }
+
+    init();
+  </script>
+</body>
+</html>
