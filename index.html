@@ -910,6 +910,12 @@
       .loc-text { white-space: nowrap; }
       tbody tr.empty-row { display: flex; justify-content: center; }
     }
+
+    .ad { position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3vh; padding: 5vmin; text-align: center; background: linear-gradient(160deg, #0052cc, #070d18 75%); overflow: hidden; }
+    .ad[hidden], .ad [hidden] { display: none; }
+    .ad h2 { font-size: clamp(1.6rem, 7vmin, 5rem); line-height: 1.1; }
+    .ad p { font-size: clamp(1rem, 4vmin, 3rem); line-height: 1.35; white-space: pre-line; max-width: 30ch; }
+    .ad img { flex: 1; min-height: 0; width: 100%; object-fit: contain; }
   </style>
 </head>
 <body>
@@ -987,6 +993,12 @@
         </table>
       </div>
     </section>
+  </div>
+
+  <div class="ad" id="ad" hidden role="status">
+    <h2 id="adTitle"></h2>
+    <img id="adImage" alt="" onerror="this.hidden=true">
+    <p id="adText"></p>
   </div>
 
   <script>
@@ -1341,7 +1353,63 @@
       }
     }
 
+    // Pestaña "Anuncios": TITULO, MENSAJE, IMAGEN, SEGUNDOS, CADA_MINUTOS, ACTIVO
+    const ads = { list: [], every: 5, index: 0, last: Date.now(), showing: false };
+
+    function imageUrl(url) {
+      const drive = url.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?.*id=)([\w-]+)/);
+      return drive ? `https://drive.google.com/thumbnail?id=${drive[1]}&sz=w1600` : url;
+    }
+
+    async function fetchAds() {
+      try {
+        const response = await fetch(`${GVIZ_URL}&sheet=Anuncios&headers=0&_=${Date.now()}`, { cache: 'no-store' });
+        if (!response.ok) return;
+        // Se conservan los saltos de línea del mensaje
+        const rows = parseGvizResponse(await response.text()).rows
+          .map((row) => row.c.map((c) => String((c && (c.f ?? c.v)) ?? '').trim()));
+        const head = (rows[0] || []).map(normalize);
+        if (!head.includes('TITULO') || !head.includes('MENSAJE')) return;
+        const get = (row, name) => row[head.indexOf(name)] || '';
+        const data = rows.slice(1);
+        const minutes = data.map((r) => parseFloat(get(r, 'CADA_MINUTOS').replace(',', '.'))).find((n) => n > 0);
+        ads.every = minutes || 5;
+        ads.list = data
+          .filter((r) => normalize(get(r, 'ACTIVO')) !== 'NO')
+          .map((r) => ({
+            title: get(r, 'TITULO'),
+            text: get(r, 'MENSAJE'),
+            image: imageUrl(get(r, 'IMAGEN')),
+            seconds: parseFloat(get(r, 'SEGUNDOS')) || 15
+          }))
+          .filter((a) => a.title || a.text || a.image);
+      } catch (error) {
+        console.error('Error cargando los anuncios:', error);
+      }
+    }
+
+    function checkAd() {
+      if (ads.showing || !ads.list.length || Date.now() - ads.last < ads.every * 60000) return;
+      const ad = ads.list[ads.index++ % ads.list.length];
+      const box = document.getElementById('ad');
+      const img = document.getElementById('adImage');
+      document.getElementById('adTitle').textContent = ad.title;
+      document.getElementById('adText').textContent = ad.text;
+      img.hidden = !ad.image;
+      if (ad.image) img.src = ad.image;
+      box.hidden = false;
+      ads.showing = true;
+      setTimeout(() => {
+        box.hidden = true;
+        ads.showing = false;
+        ads.last = Date.now();
+      }, ad.seconds * 1000);
+    }
+
     function init() {
+      fetchAds();
+      setInterval(fetchAds, FETCH_INTERVAL);
+      setInterval(checkAd, 1000);
       fetchParking();
       setInterval(fetchParking, FETCH_INTERVAL);
       tickClock();
