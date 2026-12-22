@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#070d18">
   <title>HB Y CIA S.A.S | Control y Monitoreo de Rutas</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -627,17 +627,246 @@
       }
     }
 
-    @media (max-width: 600px) {
+    @media (max-width: 700px) {
+      .app {
+        gap: 8px;
+        padding: max(8px, env(safe-area-inset-top))
+                 max(10px, env(safe-area-inset-right))
+                 max(10px, env(safe-area-inset-bottom))
+                 max(10px, env(safe-area-inset-left));
+      }
+
+      .header {
+        flex-wrap: wrap;
+        gap: 8px;
+        padding: 10px 12px;
+        border-radius: 10px;
+      }
+
+      .brand {
+        width: 100%;
+        gap: 10px;
+      }
+
+      .logo-wrap {
+        width: clamp(74px, 22vw, 110px);
+        height: clamp(34px, 10vw, 50px);
+        padding: 4px 7px;
+        border-radius: 8px;
+      }
+
+      .logo-fallback {
+        font-size: 1.1rem;
+      }
+
+      .brand-text h1 {
+        font-size: clamp(1rem, 4.4vw, 1.35rem);
+        white-space: normal;
+        line-height: 1.15;
+      }
+
+      .brand-text h1 .brand-tag,
       .brand-text p {
         display: none;
       }
 
-      .brand-text h1 {
-        white-space: normal;
+      .header-meta {
+        width: 100%;
+        justify-content: space-between;
+        gap: 6px;
+      }
+
+      .page-chip,
+      .status-badge {
+        padding: 6px 10px;
+        font-size: clamp(0.68rem, 2.9vw, 0.82rem);
+      }
+
+      .status-badge {
+        min-width: 0;
+      }
+
+      #liveClock {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .table-card {
+        border-radius: 10px;
+      }
+
+      .table-toolbar {
+        padding: 8px 12px;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+
+      .toolbar-title {
+        font-size: 0.72rem;
+        letter-spacing: 0.08em;
       }
 
       .legend {
+        gap: 6px;
+        font-size: 0.72rem;
+      }
+
+      .legend-label {
         display: none;
+      }
+
+      .table-scroll {
+        overflow-x: hidden;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+        padding: 10px;
+      }
+
+      table {
+        display: block;
+        height: auto;
+      }
+
+      colgroup,
+      thead {
+        display: none;
+      }
+
+      tbody {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      tbody tr {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        height: auto;
+        padding: 10px 12px;
+        background: rgba(15, 28, 48, 0.78);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+      }
+
+      tbody tr.row-active {
+        background: linear-gradient(135deg, rgba(34, 197, 94, 0.12), rgba(15, 28, 48, 0.85) 55%);
+        border-color: rgba(34, 197, 94, 0.28);
+        border-left: 3px solid var(--green);
+      }
+
+      tbody tr.row-active td:first-child {
+        box-shadow: none;
+      }
+
+      tbody td {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 10px;
+        width: 100%;
+        padding: 3px 0;
+        font-size: 0.86rem;
+        white-space: normal;
+        overflow-wrap: anywhere;
+        text-align: right;
+        border-bottom: none;
+      }
+
+      tbody td + td {
+        border-top: 1px solid rgba(148, 163, 184, 0.08);
+        padding-top: 7px;
+      }
+
+      tbody td::before {
+        content: attr(data-label);
+        flex: none;
+        font-size: 0.65rem;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--muted);
+        text-align: left;
+      }
+
+      tbody td > * {
+        max-width: 68%;
+        min-width: 0;
+      }
+
+      .tag-type,
+      .tag-placa,
+      .loc-pill {
+        display: inline-flex;
+        max-width: 100%;
+      }
+
+      .tag-placa {
+        min-width: 0;
+        padding: 4px 8px;
+        font-size: 0.84rem;
+      }
+
+      .loc-pill {
+        padding: 4px 8px;
+        font-size: 0.82rem;
+      }
+
+      .loc-text {
+        white-space: normal;
+        overflow-wrap: anywhere;
+      }
+
+      tbody tr.filler {
+        display: none;
+      }
+
+      .empty-row {
+        display: block;
+        width: 100%;
+        padding: 0;
+      }
+
+      .empty-row td {
+        display: block;
+        width: 100%;
+        padding: 36px 12px;
+        font-size: 0.9rem;
+        text-align: center;
+        border: none;
+      }
+
+      .empty-row td::before {
+        display: none;
+      }
+    }
+
+    @media (max-width: 700px) and (max-height: 500px) {
+      .header {
+        padding: 7px 10px;
+      }
+
+      .logo-wrap {
+        width: 66px;
+        height: 30px;
+      }
+
+      tbody tr {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        column-gap: 14px;
+        padding: 8px 10px;
+      }
+
+      tbody td {
+        justify-content: flex-start;
+        text-align: left;
+      }
+
+      tbody td + td {
+        border-top: none;
+        padding-top: 3px;
       }
     }
 
@@ -690,7 +919,7 @@
         </div>
         <div class="legend">
           <span class="legend-dot" aria-hidden="true"></span>
-          Ubicación activa
+          <span class="legend-label">Ubicación activa</span>
           <span class="count-badge" id="activeCount">0</span>
         </div>
       </div>
@@ -729,7 +958,10 @@
     const SHEET_ID = '1ZZkbhU97lRCA7Qf-xZ1U621orF4bKDH-';
     const GVIZ_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json`;
 
-    const PAGE_SIZE = 5;
+    const DESKTOP_PAGE_SIZE = 5;
+    const MOBILE_PAGE_SIZE = 3;
+    const mobileQuery = window.matchMedia('(max-width: 700px)');
+    let PAGE_SIZE = mobileQuery.matches ? MOBILE_PAGE_SIZE : DESKTOP_PAGE_SIZE;
     const ROTATION_INTERVAL = 15000;
     const FETCH_INTERVAL = 15000;
 
@@ -896,12 +1128,12 @@
 
       return `
         <tr class="row-anim${active ? ' row-active' : ''}" style="animation-delay: ${index * 55}ms">
-          <td><span class="tag-type">${tipo}</span></td>
-          <td class="route">${ruta}</td>
-          <td class="driver">${conductor}</td>
-          <td><span class="tag-placa">${placa}</span></td>
-          <td class="time-cell">${inicio}</td>
-          <td>${ubicacion}</td>
+          <td data-label="Tipo"><span class="tag-type">${tipo}</span></td>
+          <td class="route" data-label="Ruta">${ruta}</td>
+          <td class="driver" data-label="Conductor">${conductor}</td>
+          <td data-label="Placa"><span class="tag-placa">${placa}</span></td>
+          <td class="time-cell" data-label="Hora inicio">${inicio}</td>
+          <td data-label="Ubicación">${ubicacion}</td>
         </tr>
       `;
     }
@@ -920,6 +1152,11 @@
 
     function fitTableToScreen() {
       const root = document.documentElement;
+      if (mobileQuery.matches) {
+        root.style.removeProperty('--row-h');
+        return;
+      }
+
       const scrollEl = document.querySelector('.table-scroll');
       const theadEl = document.querySelector('thead');
       if (!scrollEl || !theadEl) return;
@@ -1037,13 +1274,27 @@
       renderPage(true);
     }
 
+    function handleResize() {
+      const nextSize = mobileQuery.matches ? MOBILE_PAGE_SIZE : DESKTOP_PAGE_SIZE;
+      if (nextSize !== PAGE_SIZE) {
+        PAGE_SIZE = nextSize;
+        state.page = 0;
+        clampPage();
+        renderPage(false);
+      }
+      fitTableToScreen();
+    }
+
     function init() {
       tickClock();
       renderPage(false);
       fitTableToScreen();
       fetchSheetData();
 
-      window.addEventListener('resize', fitTableToScreen);
+      window.addEventListener('resize', handleResize);
+      if (mobileQuery.addEventListener) {
+        mobileQuery.addEventListener('change', handleResize);
+      }
       setInterval(tickClock, 1000);
       setInterval(rotatePage, ROTATION_INTERVAL);
       setInterval(fetchSheetData, FETCH_INTERVAL);
